@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Rigger Assist</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  color: lime;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+video {
+  width: 100%;
+  height: 60vh;
+  object-fit: cover;
+}
+
+button {
+  padding: 14px;
+  margin: 6px;
+  font-size: 16px;
+  width: 90%;
+}
+
+.card {
+  border-top: 1px solid lime;
+  padding: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<video id="camera" autoplay playsinline></video>
+
+<button onclick="abrirCamera()">📷 Abrir Câmera</button>
+<button onclick="ativarBussola()">🧭 Ativar Bússola</button>
+<button onclick="marcarCentro()">🎯 Marcar Centro (A)</button>
+<button onclick="marcarPeca()">📦 Marcar Peça (B)</button>
+
+<div class="card">
+  <h3>Ângulo:</h3>
+  <h1 id="angulo">--°</h1>
+
+  <h3>Direção:</h3>
+  <h1 id="direcao">---</h1>
+</div>
+
+<script>
+let heading = 0;
+let pontoA = null;
+let pontoB = null;
+
+// CAMERA
+function abrirCamera() {
+  navigator.mediaDevices.getUserMedia({
+    video: { facingMode: "environment" },
+    audio: false
+  })
+  .then(stream => {
+    document.getElementById("camera").srcObject = stream;
+  })
+  .catch(err => {
+    alert("Erro ao abrir câmera: " + err);
+  });
+}
+
+// BUSSOLA
+function ativarBussola() {
+  if (typeof DeviceOrientationEvent !== "undefined" &&
+      typeof DeviceOrientationEvent.requestPermission === "function") {
+
+    DeviceOrientationEvent.requestPermission().then(response => {
+      if (response === "granted") {
+        iniciarBussola();
+      } else {
+        alert("Permissão negada");
+      }
+    });
+
+  } else {
+    iniciarBussola();
+  }
+}
+
+function iniciarBussola() {
+  window.addEventListener("deviceorientation", e => {
+    if (e.alpha !== null) {
+      heading =
